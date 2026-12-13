@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## League architecture
+- Keep authenticated league pages under `_authenticated` and email forms public; the client gate prevents SSR session loops.
+- Read and mutate league data with the generated Cloud client and RLS; roles in user_roles are the source of authority.
+- Share league query options and invalidate the league key after every mutation so team rosters stay consistent.
+- Parse CSV in the client-safe league module and reject the whole batch on invalid rows; constraints and RLS enforce writes in Cloud.
+- Keep visual tokens and shared sports layout styles in styles.css for consistent desktop and mobile presentation.
