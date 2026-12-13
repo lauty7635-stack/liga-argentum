@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Shield, Wallet, Users, TrendingUp, ArrowUpRight, Search, Trophy } from 'lucide-react';
+import { Shield, Wallet, Users, TrendingUp, ArrowUpRight, Trophy } from 'lucide-react';
 import { leagueOptions, money, canManage, type Player, type Team } from '@/lib/league';
 import { LeagueShell } from './league-shell';
 export function Crest({team}: {team:Team}) {const [failed,setFailed]=useState(false);return <div className="crest">{team.crest_url && /^https?:\/\//.test(team.crest_url)&&!failed?<img src={team.crest_url} width={72} height={72} alt={`Escudo de ${team.name}`} onError={()=>setFailed(true)}/>:<Shield size={38}/>}</div>;}

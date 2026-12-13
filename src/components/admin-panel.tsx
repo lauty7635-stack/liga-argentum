@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSuspenseQuery, useQueryClient, useMutation } from '@tanstack/react-query';
-import { Pencil, Trash2, Plus, Upload, X } from 'lucide-react';
+import { Pencil, Trash2, Plus, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { canManage, leagueOptions, money, parsePlayers, type Team, type Player } from '@/lib/league';
