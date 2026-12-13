@@ -36,3 +36,5 @@ use the editor.
 - Parse CSV in the client-safe league module and reject the whole batch on invalid rows; constraints and RLS enforce writes in Cloud.
 - Keep visual tokens and shared sports layout styles in styles.css for consistent desktop and mobile presentation.
 - Team SELECT policies must require an assigned league role, while preserving cross-team reads for both league roles; authenticated accounts alone are not league membership.
+
+- Wrap text adjacent to icons, inputs or line breaks on public account screens in stable elements so visual-editor or translation text replacements cannot invalidate React sibling removals.
