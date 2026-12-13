@@ -7,3 +7,7 @@
 - [x] Acceso con usuario y contraseña, invitaciones protegidas y código configurable por admin.
 - [x] Verificación de registro, permisos y navegación.
 - [x] Low y cuentas temporales eliminadas; próximo registro será admin.
+
+- [ ] Mercado: operaciones atómicas, ofertas, libres, historial y controles admin.
+- [ ] Chat privado/general, mensajes en vivo y no leídos.
+- [ ] Pruebas de operaciones, privacidad y pantallas móvil.

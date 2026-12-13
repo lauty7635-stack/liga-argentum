@@ -22,6 +22,13 @@
       "when": 1797158926358,
       "tag": "0002_username_invitation_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797159490384,
+      "tag": "0003_market_and_private_chat",
+      "breakpoints": true
     }
   ]
 }

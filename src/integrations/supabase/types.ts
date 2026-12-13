@@ -14,6 +14,120 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          user_a: string | null
+          user_b: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          user_a?: string | null
+          user_b?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_a?: string | null
+          user_b?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_conversations_user_a_fkey"
+            columns: ["user_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_conversations_user_b_fkey"
+            columns: ["user_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          author_id: string
+          body: string
+          conversation_id: string
+          created_at: string
+          deleted: boolean
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          conversation_id: string
+          created_at?: string
+          deleted?: boolean
+          id?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          deleted?: boolean
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_reads: {
+        Row: {
+          conversation_id: string
+          read_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_reads_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       football_players: {
         Row: {
           created_at: string
@@ -68,6 +182,134 @@ export type Database = {
           id?: boolean
         }
         Relationships: []
+      }
+      market_offers: {
+        Row: {
+          buyer_id: string
+          cash: number
+          created_at: string
+          exchange_ids: string[]
+          id: string
+          player_id: string
+          seller_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_id: string
+          cash: number
+          created_at?: string
+          exchange_ids?: string[]
+          id?: string
+          player_id: string
+          seller_id: string
+          status?: string
+        }
+        Update: {
+          buyer_id?: string
+          cash?: number
+          created_at?: string
+          exchange_ids?: string[]
+          id?: string
+          player_id?: string
+          seller_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_offers_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_offers_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "football_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_offers_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_settings: {
+        Row: {
+          id: boolean
+          is_open: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          is_open?: boolean
+        }
+        Update: {
+          id?: boolean
+          is_open?: boolean
+        }
+        Relationships: []
+      }
+      market_transfers: {
+        Row: {
+          buyer_id: string
+          cash: number
+          created_at: string
+          id: string
+          items: NonNullable<Json>
+          offer_id: string | null
+          reversed_at: string | null
+          seller_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_id: string
+          cash: number
+          created_at?: string
+          id?: string
+          items: NonNullable<Json>
+          offer_id?: string | null
+          reversed_at?: string | null
+          seller_id?: string | null
+        }
+        Update: {
+          buyer_id?: string
+          cash?: number
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          offer_id?: string | null
+          reversed_at?: string | null
+          seller_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_transfers_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_transfers_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "market_offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_transfers_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -140,6 +382,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      chat_action: {
+        Args: { _action: string; _body?: string; _id?: string }
+        Returns: string
+      }
+      chat_directory: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          team_name: string
+          user_id: string
+          username: string
+        }[]
+      }
+      chat_unread: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          conversation_id: string
+          unread: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -156,6 +417,16 @@ export type Database = {
         Returns: string
       }
       liga_set_invitation: { Args: { _code: string }; Returns: undefined }
+      market_action: {
+        Args: {
+          _action: string
+          _cash?: number
+          _exchange?: string[]
+          _id?: string
+          _open?: boolean
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "jugador"
