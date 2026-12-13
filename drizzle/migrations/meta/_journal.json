@@ -15,6 +15,13 @@
       "when": 1797158112369,
       "tag": "0001_restrict_team_reads_to_league_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797158926358,
+      "tag": "0002_username_invitation_auth",
+      "breakpoints": true
     }
   ]
 }

@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## League architecture
-- Keep authenticated league pages under `_authenticated` and email forms public; the client gate prevents SSR session loops.
+- Keep authenticated league pages under `_authenticated` and account forms public; the client gate prevents SSR session loops.
 - Read and mutate league data with the generated Cloud client and RLS; roles in user_roles are the source of authority.
 - Share league query options and invalidate the league key after every mutation so team rosters stay consistent.
 - Parse CSV in the client-safe league module and reject the whole batch on invalid rows; constraints and RLS enforce writes in Cloud.
@@ -38,3 +38,6 @@ use the editor.
 - Team SELECT policies must require an assigned league role, while preserving cross-team reads for both league roles; authenticated accounts alone are not league membership.
 
 - Wrap text adjacent to icons, inputs or line breaks on public account screens in stable elements so visual-editor or translation text replacements cannot invalidate React sibling removals.
+
+- Validate username/invitation registration in the auth lifecycle trigger, not only in the UI, so direct Auth calls cannot bypass league membership.
+- Store invitation hashes in an RLS-locked settings table; expose only admin-authorized rotation and narrow registration checks.

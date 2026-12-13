@@ -53,19 +53,38 @@ export type Database = {
           },
         ]
       }
+      league_invitation_settings: {
+        Row: {
+          code_hash: string | null
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash?: string | null
+          id?: boolean
+        }
+        Update: {
+          code_hash?: string | null
+          id?: boolean
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           display_name: string
           id: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
           display_name?: string
           id: string
+          username?: string | null
         }
         Update: {
           display_name?: string
           id?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -128,6 +147,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      liga_needs_invitation: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      liga_registration_error: {
+        Args: { _invitation: string; _username: string }
+        Returns: string
+      }
+      liga_set_invitation: { Args: { _code: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "jugador"
