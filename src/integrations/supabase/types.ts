@@ -183,6 +183,79 @@ export type Database = {
         }
         Relationships: []
       }
+      league_seasons: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      league_tournaments: {
+        Row: {
+          created_at: string
+          draw_points: number
+          id: string
+          loss_points: number
+          name: string
+          playoff_format: string
+          playoff_qualifiers: number
+          regular_format: string
+          season_id: string
+          status: string
+          tie_breakers: string[]
+          win_points: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          draw_points?: number
+          id?: string
+          loss_points?: number
+          name: string
+          playoff_format?: string
+          playoff_qualifiers?: number
+          regular_format?: string
+          season_id: string
+          status?: string
+          tie_breakers?: string[]
+          win_points?: number
+        }
+        Update: {
+          created_at?: string
+          draw_points?: number
+          id?: string
+          loss_points?: number
+          name?: string
+          playoff_format?: string
+          playoff_qualifiers?: number
+          regular_format?: string
+          season_id?: string
+          status?: string
+          tie_breakers?: string[]
+          win_points?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_tournaments_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "league_seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       market_offers: {
         Row: {
           buyer_id: string
@@ -358,6 +431,119 @@ export type Database = {
         }
         Relationships: []
       }
+      tournament_matches: {
+        Row: {
+          away_goals: number | null
+          away_team_id: string
+          created_at: string
+          home_goals: number | null
+          home_team_id: string
+          id: string
+          result_confirmed_by: string | null
+          result_submitted_by: string | null
+          round_number: number
+          scheduled_at: string | null
+          status: string
+          tournament_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          away_goals?: number | null
+          away_team_id: string
+          created_at?: string
+          home_goals?: number | null
+          home_team_id: string
+          id?: string
+          result_confirmed_by?: string | null
+          result_submitted_by?: string | null
+          round_number: number
+          scheduled_at?: string | null
+          status?: string
+          tournament_id: string
+        }
+        Update: {
+          away_goals?: number | null
+          away_team_id?: string
+          created_at?: string
+          home_goals?: number | null
+          home_team_id?: string
+          id?: string
+          result_confirmed_by?: string | null
+          result_submitted_by?: string | null
+          round_number?: number
+          scheduled_at?: string | null
+          status?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_matches_away_team_id_fkey"
+            columns: ["away_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_matches_home_team_id_fkey"
+            columns: ["home_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_matches_result_confirmed_by_fkey"
+            columns: ["result_confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_matches_result_submitted_by_fkey"
+            columns: ["result_submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "league_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_teams: {
+        Row: {
+          team_id: string
+          tournament_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          team_id: string
+          tournament_id: string
+        }
+        Update: {
+          team_id?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_teams_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_teams_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "league_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -426,6 +612,14 @@ export type Database = {
           _open?: boolean
         }
         Returns: string
+      }
+      tournament_configure: {
+        Args: { _config: Json; _id: string; _team_ids: string[] }
+        Returns: undefined
+      }
+      tournament_generate: {
+        Args: { _confirm?: boolean; _id: string; _matches: Json }
+        Returns: number
       }
     }
     Enums: {

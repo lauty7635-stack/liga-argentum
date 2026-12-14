@@ -72,7 +72,7 @@ export function LeagueShell({
                   {unread > 99 ? '99+' : unread}
                 </span>
               ) : (
-                !['Mi equipo', 'Equipos', 'Mercado', 'Chat'].includes(linkName) && (
+                linkName === 'Tabla' && (
                   <span className="soon-dot" />
                 )
               )}

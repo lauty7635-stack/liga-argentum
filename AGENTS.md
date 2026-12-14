@@ -37,6 +37,9 @@ use the editor.
 - Keep visual tokens and shared sports layout styles in styles.css for consistent desktop and mobile presentation.
 - Team SELECT policies must require an assigned league role, while preserving cross-team reads for both league roles; authenticated accounts alone are not league membership.
 - Market window SELECT must require an assigned admin or player role, because sign-in alone is not league membership; keep window changes admin-only.
+- Keep tournament logic in `src/lib/tournaments.ts` and Fixture UI in `tournament-panel.tsx`; reuse league teams and private chat rather than duplicating them.
+- Configure participants and generate tournament matches through admin-checked transactional functions; only `scheduled_at` is writable directly by match owners or admin, so result and fixture fields remain protected.
+- Keep tournament selectors and the own-team filter in Fixture search parameters; invalidate tournament queries after every change so schedules and lists agree.
 
 - Wrap text adjacent to icons, inputs or line breaks on public account screens in stable elements so visual-editor or translation text replacements cannot invalidate React sibling removals.
 
