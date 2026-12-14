@@ -1,0 +1,2 @@
+ALTER POLICY market_settings_read ON public.market_settings TO authenticated USING ((select public.has_role((select auth.uid()), 'admin'::public.app_role)) OR (select public.has_role((select auth.uid()), 'jugador'::public.app_role)));
+COMMENT ON POLICY market_settings_read ON public.market_settings IS 'Only assigned league administrators and players can read the market window state.';
