@@ -3,19 +3,486 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Search, Wallet, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { leagueOptions, money, canManage, type Player } from '@/lib/league';
-import { marketOptions, transferItems, useMarketAction, useChatAction, validateOffer } from '@/lib/community';
+import { canManage, leagueOptions, money, type Player } from '@/lib/league';
+import {
+  marketOptions,
+  transferItems,
+  useChatAction,
+  useMarketAction,
+  validateOffer,
+} from '@/lib/community';
 import { LeagueShell } from './league-shell';
-const route=getRouteApi('/_authenticated/mercado');
-export function MarketControls(){const {data}=useSuspenseQuery(marketOptions());const action=useMarketAction();return <section className="content-card"><div className="card-heading"><div><h2>Ventana de fichajes</h2><p>Cerrada: solo consulta, rechazo y cancelación. El chat sigue disponible.</p></div><button role="switch" aria-label="Ventana de fichajes" aria-checked={data.open} className={data.open?'primary-button':'secondary-button'} disabled={action.isPending} onClick={()=>action.mutate({_action:'window',_open:!data.open})}>{data.open?'Mercado abierto':'Mercado cerrado'}</button></div></section>;}
-export function MarketPanel(){const {data:league}=useSuspenseQuery(leagueOptions());const {data}=useSuspenseQuery(marketOptions());const search=route.useSearch();const navigate=route.useNavigate();const go=useNavigate();const action=useMarketAction();const chat=useChatAction();const [selected,setSelected]=useState<Player|null>(null);const [cash,setCash]=useState('0');const [exchange,setExchange]=useState<string[]>([]);const mine=league.teams.find(t=>t.owner_id===league.userId);const admin=canManage(league.role);const tab=['Jugadores','Mis ofertas','Libres','Historial'].includes(search.tab??'')?search.tab:'Jugadores';
- const teamName=(id:string|null)=>league.teams.find(t=>t.id===id)?.name??'Libre';
- const filtered=league.players.filter(p=>(tab==='Libres'?p.team_id===null:p.team_id!==null)&&p.name.toLowerCase().includes((search.q??'').toLowerCase())&&(!search.position||p.position===search.position)&&(!search.team||p.team_id===search.team)&&p.rating>=Number(search.rating||1)&&p.value<=Number(search.value||Number.MAX_VALUE));
- async function chatear(id:string){const owner=league.teams.find(t=>t.id===id)?.owner_id;if(!owner){toast.error('Este equipo no tiene dueño.');return;}try{const conversation=await chat.mutateAsync({_action:'private',_id:owner});await go({to:'/chat',search:{conversation}});}catch{/* visible error from mutation */}}
- return <LeagueShell title="Mercado" subtitle="Negociá con tus rivales. Encontrá el próximo refuerzo."><div className="market-banner"><div><ArrowLeftRight size={24}/><strong>{data.open?'Mercado abierto':'Mercado cerrado'}</strong><p>{data.open?'La ventana de fichajes está activa.':'No se pueden crear ni aceptar ofertas ni fichar libres.'}</p></div><span className="pill"><Wallet size={16}/>{mine?money(mine.budget):'Sin equipo asignado'}</span></div>{admin&&<MarketControls/>}<div className="module-tabs" role="tablist" aria-label="Secciones del mercado">{['Jugadores','Mis ofertas','Libres','Historial'].map(t=><button key={t} role="tab" aria-selected={tab===t} onClick={()=>navigate({search:prev=>({...prev,tab:t})})}>{t}</button>)}</div>
- {(tab==='Jugadores'||tab==='Libres')&&<><section className="content-card market-filters"><label><span><Search size={14}/>Buscar futbolista</span><input value={search.q??''} onChange={e=>navigate({search:prev=>({...prev,q:e.target.value})})} placeholder="Nombre del futbolista"/></label><label>Posición<select value={search.position??''} onChange={e=>navigate({search:prev=>({...prev,position:e.target.value})})}><option value="">Todas</option>{[...new Set(league.players.map(p=>p.position))].sort().map(p=><option key={p}>{p}</option>)}</select></label><label>Media mínima<input type="number" min="1" max="99" value={search.rating??''} onChange={e=>navigate({search:prev=>({...prev,rating:e.target.value})})}/></label><label>Valor máximo (USD)<input type="number" min="0" value={search.value??''} onChange={e=>navigate({search:prev=>({...prev,value:e.target.value})})}/></label>{tab==='Jugadores'&&<label>Equipo<select value={search.team??''} onChange={e=>navigate({search:prev=>({...prev,team:e.target.value})})}><option value="">Todos</option>{league.teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}</section><div className="market-player-grid">{filtered.map(p=><article className="content-card market-player" key={p.id}><span className="rating">{p.rating}</span><span className="position">{p.position}</span><h2>{p.name}</h2><p>{teamName(p.team_id)}</p><strong>{money(p.value)}</strong>{tab==='Libres'?<button className="primary-button" disabled={!data.open||!mine||mine.budget<p.value||action.isPending} onClick={()=>{if(window.confirm(`¿Fichar a ${p.name} por ${money(p.value)}?`))action.mutate({_action:'free',_id:p.id});}}>Fichar</button>:p.team_id!==mine?.id?<button className="secondary-button" disabled={!data.open||!mine||!league.teams.find(t=>t.id===p.team_id)?.owner_id} onClick={()=>{setSelected(p);setCash('0');setExchange([]);}}>Ofertar</button>:<span className="pill">Tu plantel</span>}</article>)}</div>{!filtered.length&&<div className="content-card empty-state"><Search/><h2>No hay futbolistas para mostrar</h2><p>Probá otros filtros o pedile al admin que cargue el plantel.</p></div>}</>}
- {tab==='Mis ofertas'&&<><p className="module-note">{admin?'Todas las ofertas de la liga. Podés vetar las pendientes.':'Ofertas enviadas y recibidas por tu equipo.'}</p>{data.offers.map(o=>{const incoming=o.seller_id===mine?.id;const outgoing=o.buyer_id===mine?.id;return <article className="content-card offer-card" key={o.id}><div className="card-heading"><div><span className="eyebrow">{incoming?'RECIBIDA':outgoing?'ENVIADA':'OFERTA DE LA LIGA'}</span><h2>{league.players.find(p=>p.id===o.player_id)?.name??'Futbolista'}</h2><p>{teamName(o.buyer_id)} → {teamName(o.seller_id)} · {new Date(o.created_at).toLocaleString('es-AR')}</p></div><span className={`pill status-${o.status}`}>{o.status}</span></div><div className="offer-body"><strong>{money(o.cash)}</strong><p>Canje: {o.exchange_ids.map(id=>league.players.find(p=>p.id===id)?.name??'Futbolista').join(', ')||'Sin futbolistas a cambio'}</p><div className="form-actions">{o.status==='pendiente'&&<>{incoming&&<><button className="primary-button" disabled={!data.open||action.isPending} onClick={()=>{if(window.confirm('¿Aceptar y ejecutar este traspaso?'))action.mutate({_action:'accept',_id:o.id});}}>Aceptar</button><button className="secondary-button" disabled={action.isPending} onClick={()=>action.mutate({_action:'reject',_id:o.id})}>Rechazar</button></>}{outgoing&&<button className="secondary-button" disabled={action.isPending} onClick={()=>action.mutate({_action:'cancel',_id:o.id})}>Cancelar oferta</button>}{admin&&<button className="secondary-button danger" disabled={action.isPending} onClick={()=>action.mutate({_action:'veto',_id:o.id})}>Vetar</button>}</>}{(incoming||outgoing)&&<button className="secondary-button" disabled={chat.isPending} onClick={()=>chatear(incoming?o.buyer_id:o.seller_id)}>Chatear</button>}</div></div></article>;})}{!data.offers.length&&<div className="content-card empty-state"><ArrowLeftRight/><h2>Todavía no hay ofertas</h2><p>Las negociaciones aparecerán acá.</p></div>}</>}
- {tab==='Historial'&&<section className="content-card"><div className="card-heading"><h2>Historial de traspasos</h2><span className="pill">Toda la liga</span></div>{data.transfers.map(t=><div className="history-row" key={t.id}><div><span className="eyebrow">{new Date(t.created_at).toLocaleString('es-AR')}</span>{transferItems(t.items).map(x=><p key={x.id}><b>{x.name}</b> · {x.from_name} → {x.to_name}</p>)}<strong>{money(t.cash)} <small>monto total del traspaso</small></strong>{t.reversed_at&&<p className="danger">Revertido · {new Date(t.reversed_at).toLocaleString('es-AR')}</p>}</div>{admin&&!t.reversed_at&&<button className="secondary-button danger" disabled={action.isPending} onClick={()=>{if(window.confirm('¿Devolver todos los futbolistas y el dinero?'))action.mutate({_action:'reverse',_id:t.id});}}>Revertir</button>}</div>)}{!data.transfers.length&&<p className="table-empty">Aún no se realizaron traspasos.</p>}</section>}
- {selected&&<div className="modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="offer-title" className="content-card offer-dialog"><div className="card-heading"><h2 id="offer-title">Ofertar por {selected.name}</h2><button className="icon-button" aria-label="Cerrar oferta" onClick={()=>setSelected(null)}><X/></button></div><form onSubmit={async e=>{e.preventDefault();const error=validateOffer(Number(cash),mine?.budget??0);if(error){toast.error(error);return;}try{await action.mutateAsync({_action:'offer',_id:selected.id,_cash:Number(cash),_exchange:exchange});setSelected(null);}catch{/* mutation reports */}}><label>Dinero (USD)<input type="number" min="0" step="0.01" required value={cash} onChange={e=>setCash(e.target.value)}/></label><p>Disponible: {money(mine?.budget??0)}. Los fondos se verifican nuevamente al aceptar.</p><fieldset><legend>Futbolistas a cambio (opcional)</legend>{league.players.filter(p=>p.team_id===mine?.id).map(p=><label className="check-label" key={p.id}><input type="checkbox" checked={exchange.includes(p.id)} onChange={e=>setExchange(e.target.checked?[...exchange,p.id]:exchange.filter(id=>id!==p.id))}/><span>{p.name} · {p.position} · {p.rating}</span></label>)}</fieldset><button className="primary-button" disabled={action.isPending||!data.open}>Enviar oferta</button></form></section></div>}
- </LeagueShell>;
+
+const route = getRouteApi('/_authenticated/mercado');
+const tabs = ['Jugadores', 'Mis ofertas', 'Libres', 'Historial'] as const;
+
+export function MarketControls() {
+  const { data } = useSuspenseQuery(marketOptions());
+  const action = useMarketAction();
+
+  return (
+    <section className="content-card">
+      <div className="card-heading">
+        <div>
+          <h2>Ventana de fichajes</h2>
+          <p>Cerrada: solo consulta, rechazo y cancelación. El chat sigue disponible.</p>
+        </div>
+        <button
+          role="switch"
+          aria-label="Ventana de fichajes"
+          aria-checked={data.open}
+          className={data.open ? 'primary-button' : 'secondary-button'}
+          disabled={action.isPending}
+          onClick={() => action.mutate({ _action: 'window', _open: !data.open })}
+        >
+          {data.open ? 'Mercado abierto' : 'Mercado cerrado'}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function MarketPanel() {
+  const { data: league } = useSuspenseQuery(leagueOptions());
+  const { data } = useSuspenseQuery(marketOptions());
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
+  const go = useNavigate();
+  const action = useMarketAction();
+  const chat = useChatAction();
+  const [selected, setSelected] = useState<Player | null>(null);
+  const [cash, setCash] = useState('0');
+  const [exchange, setExchange] = useState<string[]>([]);
+  const mine = league.teams.find((team) => team.owner_id === league.userId);
+  const admin = canManage(league.role);
+  const tab = tabs.includes(search.tab as (typeof tabs)[number]) ? search.tab : 'Jugadores';
+
+  const teamName = (id: string | null) =>
+    league.teams.find((team) => team.id === id)?.name ?? 'Libre';
+
+  const filtered = league.players.filter(
+    (player) =>
+      (tab === 'Libres' ? player.team_id === null : player.team_id !== null) &&
+      player.name.toLowerCase().includes((search.q ?? '').toLowerCase()) &&
+      (!search.position || player.position === search.position) &&
+      (!search.team || player.team_id === search.team) &&
+      player.rating >= Number(search.rating || 1) &&
+      player.value <= Number(search.value || Number.MAX_VALUE),
+  );
+
+  async function chatear(teamId: string) {
+    const owner = league.teams.find((team) => team.id === teamId)?.owner_id;
+    if (!owner) {
+      toast.error('Este equipo no tiene dueño.');
+      return;
+    }
+    try {
+      const conversation = await chat.mutateAsync({ _action: 'private', _id: owner });
+      await go({ to: '/chat', search: { conversation } });
+    } catch {
+      // La mutación muestra el error.
+    }
+  }
+
+  return (
+    <LeagueShell title="Mercado" subtitle="Negociá con tus rivales. Encontrá el próximo refuerzo.">
+      <div className="market-banner">
+        <div>
+          <ArrowLeftRight size={24} />
+          <strong>{data.open ? 'Mercado abierto' : 'Mercado cerrado'}</strong>
+          <p>
+            {data.open
+              ? 'La ventana de fichajes está activa.'
+              : 'No se pueden crear ni aceptar ofertas ni fichar libres.'}
+          </p>
+        </div>
+        <span className="pill">
+          <Wallet size={16} />
+          <span>{mine ? money(mine.budget) : 'Sin equipo asignado'}</span>
+        </span>
+      </div>
+
+      {admin && <MarketControls />}
+
+      <div className="module-tabs" role="tablist" aria-label="Secciones del mercado">
+        {tabs.map((item) => (
+          <button
+            key={item}
+            role="tab"
+            aria-selected={tab === item}
+            onClick={() => navigate({ search: (previous) => ({ ...previous, tab: item }) })}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {(tab === 'Jugadores' || tab === 'Libres') && (
+        <>
+          <section className="content-card market-filters">
+            <label>
+              <span className="filter-label">
+                <Search size={14} />
+                <span>Buscar futbolista</span>
+              </span>
+              <input
+                value={search.q ?? ''}
+                onChange={(event) =>
+                  navigate({ search: (previous) => ({ ...previous, q: event.target.value }) })
+                }
+                placeholder="Nombre del futbolista"
+              />
+            </label>
+            <label>
+              <span>Posición</span>
+              <select
+                value={search.position ?? ''}
+                onChange={(event) =>
+                  navigate({
+                    search: (previous) => ({ ...previous, position: event.target.value }),
+                  })
+                }
+              >
+                <option value="">Todas</option>
+                {[...new Set(league.players.map((player) => player.position))]
+                  .sort()
+                  .map((position) => (
+                    <option key={position}>{position}</option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              <span>Media mínima</span>
+              <input
+                type="number"
+                min="1"
+                max="99"
+                value={search.rating ?? ''}
+                onChange={(event) =>
+                  navigate({ search: (previous) => ({ ...previous, rating: event.target.value }) })
+                }
+              />
+            </label>
+            <label>
+              <span>Valor máximo (USD)</span>
+              <input
+                type="number"
+                min="0"
+                value={search.value ?? ''}
+                onChange={(event) =>
+                  navigate({ search: (previous) => ({ ...previous, value: event.target.value }) })
+                }
+              />
+            </label>
+            {tab === 'Jugadores' && (
+              <label>
+                <span>Equipo</span>
+                <select
+                  value={search.team ?? ''}
+                  onChange={(event) =>
+                    navigate({ search: (previous) => ({ ...previous, team: event.target.value }) })
+                  }
+                >
+                  <option value="">Todos</option>
+                  {league.teams.map((team) => (
+                    <option key={team.id} value={team.id}>
+                      {team.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </section>
+
+          <div className="market-player-grid">
+            {filtered.map((player) => (
+              <article className="content-card market-player" key={player.id}>
+                <div className="player-card-top">
+                  <span className="rating">{player.rating}</span>
+                  <span className="position">{player.position}</span>
+                </div>
+                <h2>{player.name}</h2>
+                <p>{teamName(player.team_id)}</p>
+                <strong>{money(player.value)}</strong>
+                {tab === 'Libres' ? (
+                  <button
+                    className="primary-button"
+                    disabled={!data.open || !mine || mine.budget < player.value || action.isPending}
+                    onClick={() => {
+                      if (window.confirm(`¿Fichar a ${player.name} por ${money(player.value)}?`)) {
+                        action.mutate({ _action: 'free', _id: player.id });
+                      }
+                    }}
+                  >
+                    Fichar
+                  </button>
+                ) : player.team_id !== mine?.id ? (
+                  <button
+                    className="secondary-button"
+                    disabled={
+                      !data.open ||
+                      !mine ||
+                      !league.teams.find((team) => team.id === player.team_id)?.owner_id
+                    }
+                    onClick={() => {
+                      setSelected(player);
+                      setCash('0');
+                      setExchange([]);
+                    }}
+                  >
+                    Ofertar
+                  </button>
+                ) : (
+                  <span className="pill">Tu plantel</span>
+                )}
+              </article>
+            ))}
+          </div>
+          {!filtered.length && (
+            <div className="content-card empty-state">
+              <Search />
+              <h2>No hay futbolistas para mostrar</h2>
+              <p>Probá otros filtros o pedile al admin que cargue el plantel.</p>
+            </div>
+          )}
+        </>
+      )}
+
+      {tab === 'Mis ofertas' && (
+        <>
+          <p className="module-note">
+            {admin
+              ? 'Todas las ofertas de la liga. Podés vetar las pendientes.'
+              : 'Ofertas enviadas y recibidas por tu equipo.'}
+          </p>
+          {data.offers.map((offer) => {
+            const incoming = offer.seller_id === mine?.id;
+            const outgoing = offer.buyer_id === mine?.id;
+            return (
+              <article className="content-card offer-card" key={offer.id}>
+                <div className="card-heading">
+                  <div>
+                    <span className="eyebrow">
+                      {incoming ? 'RECIBIDA' : outgoing ? 'ENVIADA' : 'OFERTA DE LA LIGA'}
+                    </span>
+                    <h2>
+                      {league.players.find((player) => player.id === offer.player_id)?.name ??
+                        'Futbolista'}
+                    </h2>
+                    <p>
+                      {teamName(offer.buyer_id)} → {teamName(offer.seller_id)} ·{' '}
+                      {new Date(offer.created_at).toLocaleString('es-AR')}
+                    </p>
+                  </div>
+                  <span className={`pill status-${offer.status}`}>{offer.status}</span>
+                </div>
+                <div className="offer-body">
+                  <strong>{money(offer.cash)}</strong>
+                  <p>
+                    Canje:{' '}
+                    {offer.exchange_ids
+                      .map(
+                        (id) =>
+                          league.players.find((player) => player.id === id)?.name ?? 'Futbolista',
+                      )
+                      .join(', ') || 'Sin futbolistas a cambio'}
+                  </p>
+                  <div className="form-actions">
+                    {offer.status === 'pendiente' && (
+                      <>
+                        {incoming && (
+                          <>
+                            <button
+                              className="primary-button"
+                              disabled={!data.open || action.isPending}
+                              onClick={() => {
+                                if (window.confirm('¿Aceptar y ejecutar este traspaso?')) {
+                                  action.mutate({ _action: 'accept', _id: offer.id });
+                                }
+                              }}
+                            >
+                              Aceptar
+                            </button>
+                            <button
+                              className="secondary-button"
+                              disabled={action.isPending}
+                              onClick={() => action.mutate({ _action: 'reject', _id: offer.id })}
+                            >
+                              Rechazar
+                            </button>
+                          </>
+                        )}
+                        {outgoing && (
+                          <button
+                            className="secondary-button"
+                            disabled={action.isPending}
+                            onClick={() => action.mutate({ _action: 'cancel', _id: offer.id })}
+                          >
+                            Cancelar oferta
+                          </button>
+                        )}
+                        {admin && (
+                          <button
+                            className="secondary-button danger"
+                            disabled={action.isPending}
+                            onClick={() => action.mutate({ _action: 'veto', _id: offer.id })}
+                          >
+                            Vetar
+                          </button>
+                        )}
+                      </>
+                    )}
+                    {(incoming || outgoing) && (
+                      <button
+                        className="secondary-button"
+                        disabled={chat.isPending}
+                        onClick={() => chatear(incoming ? offer.buyer_id : offer.seller_id)}
+                      >
+                        Chatear
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+          {!data.offers.length && (
+            <div className="content-card empty-state">
+              <ArrowLeftRight />
+              <h2>Todavía no hay ofertas</h2>
+              <p>Las negociaciones aparecerán acá.</p>
+            </div>
+          )}
+        </>
+      )}
+
+      {tab === 'Historial' && (
+        <section className="content-card">
+          <div className="card-heading">
+            <h2>Historial de traspasos</h2>
+            <span className="pill">Toda la liga</span>
+          </div>
+          {data.transfers.map((transfer) => (
+            <div className="history-row" key={transfer.id}>
+              <div>
+                <span className="eyebrow">
+                  {new Date(transfer.created_at).toLocaleString('es-AR')}
+                </span>
+                {transferItems(transfer.items).map((item) => (
+                  <p key={item.id}>
+                    <b>{item.name}</b> · {item.from_name} → {item.to_name}
+                  </p>
+                ))}
+                <strong>
+                  {money(transfer.cash)} <small>monto total del traspaso</small>
+                </strong>
+                {transfer.reversed_at && (
+                  <p className="danger">
+                    Revertido · {new Date(transfer.reversed_at).toLocaleString('es-AR')}
+                  </p>
+                )}
+              </div>
+              {admin && !transfer.reversed_at && (
+                <button
+                  className="secondary-button danger"
+                  disabled={action.isPending}
+                  onClick={() => {
+                    if (window.confirm('¿Devolver todos los futbolistas y el dinero?')) {
+                      action.mutate({ _action: 'reverse', _id: transfer.id });
+                    }
+                  }}
+                >
+                  Revertir
+                </button>
+              )}
+            </div>
+          ))}
+          {!data.transfers.length && (
+            <p className="table-empty">Aún no se realizaron traspasos.</p>
+          )}
+        </section>
+      )}
+
+      {selected && (
+        <div className="modal-backdrop">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="offer-title"
+            className="content-card offer-dialog"
+          >
+            <div className="card-heading">
+              <h2 id="offer-title">Ofertar por {selected.name}</h2>
+              <button className="icon-button" aria-label="Cerrar oferta" onClick={() => setSelected(null)}>
+                <X />
+              </button>
+            </div>
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                const error = validateOffer(Number(cash), mine?.budget ?? 0);
+                if (error) {
+                  toast.error(error);
+                  return;
+                }
+                try {
+                  await action.mutateAsync({
+                    _action: 'offer',
+                    _id: selected.id,
+                    _cash: Number(cash),
+                    _exchange: exchange,
+                  });
+                  setSelected(null);
+                } catch {
+                  // La mutación muestra el error.
+                }
+              }}
+            >
+              <label>
+                <span>Dinero (USD)</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                  value={cash}
+                  onChange={(event) => setCash(event.target.value)}
+                />
+              </label>
+              <p>
+                Disponible: {money(mine?.budget ?? 0)}. Los fondos se verifican nuevamente al
+                aceptar.
+              </p>
+              <fieldset>
+                <legend>Futbolistas a cambio (opcional)</legend>
+                {league.players
+                  .filter((player) => player.team_id === mine?.id)
+                  .map((player) => (
+                    <label className="check-label" key={player.id}>
+                      <input
+                        type="checkbox"
+                        checked={exchange.includes(player.id)}
+                        onChange={(event) =>
+                          setExchange(
+                            event.target.checked
+                              ? [...exchange, player.id]
+                              : exchange.filter((id) => id !== player.id),
+                          )
+                        }
+                      />
+                      <span>
+                        {player.name} · {player.position} · {player.rating}
+                      </span>
+                    </label>
+                  ))}
+              </fieldset>
+              <button className="primary-button" disabled={action.isPending || !data.open}>
+                Enviar oferta
+              </button>
+            </form>
+          </section>
+        </div>
+      )}
+    </LeagueShell>
+  );
 }
