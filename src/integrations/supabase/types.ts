@@ -130,9 +130,11 @@ export type Database = {
       }
       football_players: {
         Row: {
+          acquired_at: string | null
           created_at: string
           id: string
           name: string
+          not_for_sale: boolean
           position: string
           rating: number
           team_id: string | null
@@ -140,18 +142,22 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          acquired_at?: string | null
           created_at?: string
           id?: string
           name: string
+          not_for_sale?: boolean
           position: string
           rating: number
           team_id?: string | null
           value?: number
         }
         Update: {
+          acquired_at?: string | null
           created_at?: string
           id?: string
           name?: string
+          not_for_sale?: boolean
           position?: string
           rating?: number
           team_id?: string | null
@@ -256,6 +262,155 @@ export type Database = {
           },
         ]
       }
+      market_auctions: {
+        Row: {
+          amount: number
+          created_at: string
+          ends_at: string
+          id: string
+          increment: number
+          leader_team_id: string
+          original_team_id: string | null
+          player_id: string
+          status: string
+          transfer_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          ends_at: string
+          id?: string
+          increment: number
+          leader_team_id: string
+          original_team_id?: string | null
+          player_id: string
+          status?: string
+          transfer_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          ends_at?: string
+          id?: string
+          increment?: number
+          leader_team_id?: string
+          original_team_id?: string | null
+          player_id?: string
+          status?: string
+          transfer_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_auctions_leader_team_id_fkey"
+            columns: ["leader_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_auctions_original_team_id_fkey"
+            columns: ["original_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_auctions_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "football_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_auctions_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "market_transfers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_bids: {
+        Row: {
+          amount: number
+          auction_id: string
+          created_at: string
+          id: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          auction_id: string
+          created_at?: string
+          id?: string
+          team_id: string
+        }
+        Update: {
+          amount?: number
+          auction_id?: string
+          created_at?: string
+          id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_bids_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "market_auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_bids_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_news: {
+        Row: {
+          amount: number | null
+          body: string
+          created_at: string
+          deleted: boolean
+          event_type: string
+          id: string
+          pinned: boolean
+          player_info: Json | null
+          team_ids: string[]
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          body?: string
+          created_at?: string
+          deleted?: boolean
+          event_type: string
+          id?: string
+          pinned?: boolean
+          player_info?: Json | null
+          team_ids?: string[]
+          title: string
+        }
+        Update: {
+          amount?: number | null
+          body?: string
+          created_at?: string
+          deleted?: boolean
+          event_type?: string
+          id?: string
+          pinned?: boolean
+          player_info?: Json | null
+          team_ids?: string[]
+          title?: string
+        }
+        Relationships: []
+      }
       market_offers: {
         Row: {
           buyer_id: string
@@ -312,19 +467,92 @@ export type Database = {
           },
         ]
       }
-      market_settings: {
+      market_releases: {
         Row: {
-          id: boolean
-          is_open: boolean
+          amount: number
+          created_at: string
+          id: string
+          player_id: string
+          reversed_at: string | null
+          team_id: string
+          window_number: number
         }
         ComputedFields: never
         Insert: {
-          id?: boolean
-          is_open?: boolean
+          amount: number
+          created_at?: string
+          id?: string
+          player_id: string
+          reversed_at?: string | null
+          team_id: string
+          window_number: number
         }
         Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          player_id?: string
+          reversed_at?: string | null
+          team_id?: string
+          window_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_releases_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "football_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_releases_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_settings: {
+        Row: {
+          auction_minutes: number
+          extension_minutes: number
+          extension_threshold: number
+          id: boolean
+          increment_percent: number
+          is_open: boolean
+          minimum_roster: number
+          release_cooldown_hours: number
+          release_limit: number
+          release_percent: number
+          window_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          auction_minutes?: number
+          extension_minutes?: number
+          extension_threshold?: number
           id?: boolean
+          increment_percent?: number
           is_open?: boolean
+          minimum_roster?: number
+          release_cooldown_hours?: number
+          release_limit?: number
+          release_percent?: number
+          window_number?: number
+        }
+        Update: {
+          auction_minutes?: number
+          extension_minutes?: number
+          extension_threshold?: number
+          id?: boolean
+          increment_percent?: number
+          is_open?: boolean
+          minimum_roster?: number
+          release_cooldown_hours?: number
+          release_limit?: number
+          release_percent?: number
+          window_number?: number
         }
         Relationships: []
       }
@@ -384,6 +612,39 @@ export type Database = {
           },
         ]
       }
+      personal_notices: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_notices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           display_name: string
@@ -409,6 +670,7 @@ export type Database = {
           created_at: string
           crest_url: string | null
           id: string
+          is_no_coach: boolean
           name: string
           owner_id: string | null
         }
@@ -418,6 +680,7 @@ export type Database = {
           created_at?: string
           crest_url?: string | null
           id?: string
+          is_no_coach?: boolean
           name: string
           owner_id?: string | null
         }
@@ -426,6 +689,7 @@ export type Database = {
           created_at?: string
           crest_url?: string | null
           id?: string
+          is_no_coach?: boolean
           name?: string
           owner_id?: string | null
         }
@@ -613,6 +877,41 @@ export type Database = {
         }
         Returns: string
       }
+      market_auction_action: {
+        Args: {
+          _action: string
+          _amount?: number
+          _config?: Json
+          _id?: string
+        }
+        Returns: string
+      }
+      market_auction_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      market_movements: { Args: { _team: string }; Returns: Json }
+      market_news_action: {
+        Args: { _action: string; _body?: string; _id?: string; _title?: string }
+        Returns: string
+      }
+      market_notice: {
+        Args: { _body: string; _team: string }
+        Returns: undefined
+      }
+      market_publish: {
+        Args: {
+          _amount?: number
+          _body?: string
+          _player?: string
+          _teams?: string[]
+          _title: string
+          _type: string
+        }
+        Returns: undefined
+      }
+      market_reserved: { Args: { _team: string }; Returns: number }
+      market_resolve_due: { Args: Record<PropertyKey, never>; Returns: number }
       tournament_configure: {
         Args: { _config: Json; _id: string; _team_ids: string[] }
         Returns: undefined

@@ -43,6 +43,13 @@
       "when": 1797207841220,
       "tag": "0005_league_tournaments_and_fixture",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797380036427,
+      "tag": "0006_market_auctions_releases_news",
+      "breakpoints": true
     }
   ]
 }
