@@ -45,3 +45,6 @@ use the editor.
 
 - Validate username/invitation registration in the auth lifecycle trigger, not only in the UI, so direct Auth calls cannot bypass league membership.
 - Store invitation hashes in an RLS-locked settings table; expose only admin-authorized rotation and narrow registration checks.
+- Serialize market operations and admin roster/budget changes with the same transaction lock; active auction reservations must never be spent by offers, reversals or admin edits.
+- Keep auction settlement in a restricted database function, invoked on auction reads and by the database scheduler, so time and ownership are authoritative without an open client.
+- Generate market news and private notices in transactional database operations; never publish pending offers or chat content.

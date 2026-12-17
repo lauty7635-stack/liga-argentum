@@ -11,10 +11,12 @@ import {
   useMarketAction,
   validateOffer,
 } from '@/lib/community';
+import { auctionsOptions, useAuctionAction } from '@/lib/auctions';
+import { AuctionClock, AuctionSettings, AuctionsPanel, BidDialog } from './auction-panel';
 import { LeagueShell } from './league-shell';
 
 const route = getRouteApi('/_authenticated/mercado');
-const tabs = ['Jugadores', 'Mis ofertas', 'Libres', 'Historial'] as const;
+const tabs = ['Jugadores', 'Mis ofertas', 'Libres', 'Subastas', 'Mis subastas', 'Historial'] as const;
 
 export function MarketControls() {
   const { data } = useSuspenseQuery(marketOptions());
@@ -45,15 +47,18 @@ export function MarketControls() {
 export function MarketPanel() {
   const { data: league } = useSuspenseQuery(leagueOptions());
   const { data } = useSuspenseQuery(marketOptions());
+  const { data: auctions } = useSuspenseQuery(auctionsOptions());
+  const [bidPlayer,setBidPlayer] = useState<Player|null>(null);
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const go = useNavigate();
   const action = useMarketAction();
   const chat = useChatAction();
+  const releaseAction=useAuctionAction();
   const [selected, setSelected] = useState<Player | null>(null);
   const [cash, setCash] = useState('0');
   const [exchange, setExchange] = useState<string[]>([]);
-  const mine = league.teams.find((team) => team.owner_id === league.userId);
+  const mine = league.teams.find((team) => team.owner_id === league.userId && !team.is_no_coach);
   const admin = canManage(league.role);
   const tab = tabs.includes(search.tab as (typeof tabs)[number]) ? search.tab : 'Jugadores';
 
@@ -93,7 +98,7 @@ export function MarketPanel() {
           <p>
             {data.open
               ? 'La ventana de fichajes está activa.'
-              : 'No se pueden crear ni aceptar ofertas ni fichar libres.'}
+              : 'No se pueden crear ni aceptar ofertas ni iniciar subastas. Las activas continúan.'}
           </p>
         </div>
         <span className="pill">
@@ -102,7 +107,8 @@ export function MarketPanel() {
         </span>
       </div>
 
-      {admin && <MarketControls />}
+      {mine && <div className="stats-grid"><div className="stat-card"><span>Presupuesto</span><strong>{money(mine.budget)}</strong></div><div className="stat-card"><span>Reservado</span><strong>{money(auctions.reserved)}</strong></div><div className="stat-card"><span>Disponible</span><strong>{money(mine.budget-auctions.reserved)}</strong></div></div>}
+      {admin && <><MarketControls /><AuctionSettings /></>}
 
       <div className="module-tabs" role="tablist" aria-label="Secciones del mercado">
         {tabs.map((item) => (
@@ -204,18 +210,10 @@ export function MarketPanel() {
                 <h2>{player.name}</h2>
                 <p>{teamName(player.team_id)}</p>
                 <strong>{money(player.value)}</strong>
-                {tab === 'Libres' ? (
-                  <button
-                    className="primary-button"
-                    disabled={!data.open || !mine || mine.budget < player.value || action.isPending}
-                    onClick={() => {
-                      if (window.confirm(`¿Fichar a ${player.name} por ${money(player.value)}?`)) {
-                        action.mutate({ _action: 'free', _id: player.id });
-                      }
-                    }}
-                  >
-                    Fichar
-                  </button>
+                {player.not_for_sale ? <span className="pill">No a la venta</span> : (player.team_id === null || league.teams.find(t=>t.id===player.team_id)?.is_no_coach) ? (
+                  <><span className="pill">{player.team_id ? 'Sin DT' : 'Libre'}</span>
+                  {auctions.auctions.filter(a=>a.player_id===player.id&&a.status==='activa').map(a=><div key={a.id}><span className="pill">En subasta · {money(a.amount)}</span><AuctionClock auction={a}/></div>)}
+                  <button className="primary-button" disabled={!mine || (!data.open&&!auctions.auctions.some(a=>a.player_id===player.id&&a.status==='activa'))} onClick={()=>setBidPlayer(player)}>{auctions.auctions.some(a=>a.player_id===player.id&&a.status==='activa')?'Pujar':'Iniciar subasta'}</button></>
                 ) : player.team_id !== mine?.id ? (
                   <button
                     className="secondary-button"
@@ -248,6 +246,8 @@ export function MarketPanel() {
         </>
       )}
 
+      {(tab === 'Subastas' || tab === 'Mis subastas') && <AuctionsPanel mineOnly={tab==='Mis subastas'} onBid={setBidPlayer}/>}
+      {bidPlayer && <BidDialog key={bidPlayer.id} player={bidPlayer} onClose={()=>setBidPlayer(null)}/>}
       {tab === 'Mis ofertas' && (
         <>
           <p className="module-note">
@@ -397,6 +397,7 @@ export function MarketPanel() {
               )}
             </div>
           ))}
+          {auctions.releases.map(r=><div className="history-row" key={r.id}><div><span className="eyebrow">Liberación · {new Date(r.created_at).toLocaleString('es-AR')}</span><p>{league.players.find(p=>p.id===r.player_id)?.name} · {teamName(r.team_id)} → Libre</p><strong>{money(r.amount)} ingresados</strong>{r.reversed_at&&<p>Revertida</p>}</div>{admin&&!r.reversed_at&&<button className="secondary-button danger" onClick={()=>{if(window.confirm('¿Devolver futbolista y descontar el dinero?'))releaseAction.mutate({_action:'reverse_release',_id:r.id});}}>Revertir liberación</button>}</div>)}
           {!data.transfers.length && (
             <p className="table-empty">Aún no se realizaron traspasos.</p>
           )}
@@ -420,7 +421,7 @@ export function MarketPanel() {
             <form
               onSubmit={async (event) => {
                 event.preventDefault();
-                const error = validateOffer(Number(cash), mine?.budget ?? 0);
+                const error = validateOffer(Number(cash), (mine?.budget ?? 0)-auctions.reserved);
                 if (error) {
                   toast.error(error);
                   return;
@@ -450,7 +451,7 @@ export function MarketPanel() {
                 />
               </label>
               <p>
-                Disponible: {money(mine?.budget ?? 0)}. Los fondos se verifican nuevamente al
+                Disponible: {money((mine?.budget ?? 0)-auctions.reserved)}. Los fondos se verifican nuevamente al
                 aceptar.
               </p>
               <fieldset>

@@ -50,6 +50,13 @@
       "when": 1797380036427,
       "tag": "0006_market_auctions_releases_news",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797465739576,
+      "tag": "0007_enable_auction_scheduler",
+      "breakpoints": true
     }
   ]
 }

@@ -112,7 +112,7 @@ export function TournamentPanel() {
           <div><span className="eyebrow">{season?.name}</span><h2>{tournament.name}</h2><p>{participants.length} equipos · {tournament.regular_format === 'solo_ida' ? 'Solo ida' : 'Ida y vuelta'} · {matches.length} partidos</p></div>
           <span className={`pill tournament-status status-${tournament.status}`}>{tournamentStatuses[tournament.status]}</span>
         </section>
-        {admin && tournament.status === 'borrador' ? <TournamentConfigForm key={tournament.id} tournament={tournament} teams={league.teams} participants={participants} /> : <TournamentSummary tournament={tournament} />}
+        {admin && tournament.status === 'borrador' ? <TournamentConfigForm key={tournament.id} tournament={tournament} teams={league.teams.filter(t=>!t.is_no_coach)} participants={participants} /> : <TournamentSummary tournament={tournament} />}
         {admin && <section className="content-card fixture-generation">
           <div><h2>{matches.length ? 'Fixture generado' : 'Generación del fixture'}</h2><p>{scored ? 'Ya hay resultados cargados: el fixture no puede regenerarse.' : 'Rotación todos contra todos, localías equilibradas y libres cuando corresponda.'}</p>
             {tournament.status !== 'borrador' && <p>La configuración ya está bloqueada.</p>}

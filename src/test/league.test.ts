@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canManage, parsePlayers, type Team } from '@/lib/league';
-const team: Team={id:'a',name:'Boca',budget:100,crest_url:null,owner_id:null,created_at:''};
+const team: Team={id:'a',name:'Boca',budget:100,crest_url:null,owner_id:null,created_at:'',is_no_coach:false};
 describe('Reglas de Liga Argentum',()=>{
  it('solo admin puede gestionar',()=>{expect(canManage('admin')).toBe(true);expect(canManage('jugador')).toBe(false);});
  it('acepta medias 1 y 99',()=>{expect(parsePlayers('Uno,PT,1,0,\nDos,DEL,99,100,Boca',[team]).map(p=>p.rating)).toEqual([1,99]);});

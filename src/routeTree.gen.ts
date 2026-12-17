@@ -20,6 +20,7 @@ import { Route as AuthenticatedEquiposRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedFixtureRouteImport } from './routes/_authenticated/fixture'
 import { Route as AuthenticatedMercadoRouteImport } from './routes/_authenticated/mercado'
 import { Route as AuthenticatedMiEquipoRouteImport } from './routes/_authenticated/mi-equipo'
+import { Route as AuthenticatedNoticiasRouteImport } from './routes/_authenticated/noticias'
 import { Route as AuthenticatedTablaRouteImport } from './routes/_authenticated/tabla'
 
 const IndexRoute = IndexRouteImport.update({
@@ -76,6 +77,11 @@ const AuthenticatedMiEquipoRoute = AuthenticatedMiEquipoRouteImport.update({
   path: '/mi-equipo',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNoticiasRoute = AuthenticatedNoticiasRouteImport.update({
+  id: '/noticias',
+  path: '/noticias',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTablaRoute = AuthenticatedTablaRouteImport.update({
   id: '/tabla',
   path: '/tabla',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/fixture': typeof AuthenticatedFixtureRoute
   '/mercado': typeof AuthenticatedMercadoRoute
   '/mi-equipo': typeof AuthenticatedMiEquipoRoute
+  '/noticias': typeof AuthenticatedNoticiasRoute
   '/tabla': typeof AuthenticatedTablaRoute
 }
 export interface FileRoutesByTo {
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/fixture': typeof AuthenticatedFixtureRoute
   '/mercado': typeof AuthenticatedMercadoRoute
   '/mi-equipo': typeof AuthenticatedMiEquipoRoute
+  '/noticias': typeof AuthenticatedNoticiasRoute
   '/tabla': typeof AuthenticatedTablaRoute
 }
 export interface FileRoutesById {
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/_authenticated/fixture': typeof AuthenticatedFixtureRoute
   '/_authenticated/mercado': typeof AuthenticatedMercadoRoute
   '/_authenticated/mi-equipo': typeof AuthenticatedMiEquipoRoute
+  '/_authenticated/noticias': typeof AuthenticatedNoticiasRoute
   '/_authenticated/tabla': typeof AuthenticatedTablaRoute
 }
 export interface FileRouteTypes {
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/fixture'
     | '/mercado'
     | '/mi-equipo'
+    | '/noticias'
     | '/tabla'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/fixture'
     | '/mercado'
     | '/mi-equipo'
+    | '/noticias'
     | '/tabla'
   id:
     | '__root__'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/_authenticated/fixture'
     | '/_authenticated/mercado'
     | '/_authenticated/mi-equipo'
+    | '/_authenticated/noticias'
     | '/_authenticated/tabla'
   fileRoutesById: FileRoutesById
 }
@@ -253,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMiEquipoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/noticias': {
+      id: '/_authenticated/noticias'
+      path: '/noticias'
+      fullPath: '/noticias'
+      preLoaderRoute: typeof AuthenticatedNoticiasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tabla': {
       id: '/_authenticated/tabla'
       path: '/tabla'
@@ -270,6 +289,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFixtureRoute: typeof AuthenticatedFixtureRoute
   AuthenticatedMercadoRoute: typeof AuthenticatedMercadoRoute
   AuthenticatedMiEquipoRoute: typeof AuthenticatedMiEquipoRoute
+  AuthenticatedNoticiasRoute: typeof AuthenticatedNoticiasRoute
   AuthenticatedTablaRoute: typeof AuthenticatedTablaRoute
 }
 
@@ -280,6 +300,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFixtureRoute: AuthenticatedFixtureRoute,
   AuthenticatedMercadoRoute: AuthenticatedMercadoRoute,
   AuthenticatedMiEquipoRoute: AuthenticatedMiEquipoRoute,
+  AuthenticatedNoticiasRoute: AuthenticatedNoticiasRoute,
   AuthenticatedTablaRoute: AuthenticatedTablaRoute,
 }
 

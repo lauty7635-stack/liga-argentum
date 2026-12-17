@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChevronRight,
   ListOrdered,
+  Newspaper,
   LogOut,
   MessageCircle,
   Settings2,
@@ -12,6 +13,8 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
+import { NoticeBell } from './notice-bell';
+import { useMarketRealtime } from '@/lib/auctions';
 import { Brand } from './brand';
 import { canManage, leagueOptions } from '@/lib/league';
 import { useChatNotifications } from '@/lib/community';
@@ -21,6 +24,7 @@ const links = [
   { to: '/mi-equipo', name: 'Mi equipo', Icon: Shield },
   { to: '/equipos', name: 'Equipos', Icon: Users },
   { to: '/mercado', name: 'Mercado', Icon: ArrowLeftRight },
+  { to: '/noticias', name: 'Noticias', Icon: Newspaper },
   { to: '/chat', name: 'Chat', Icon: MessageCircle },
   { to: '/fixture', name: 'Fixture', Icon: CalendarDays },
   { to: '/tabla', name: 'Tabla', Icon: ListOrdered },
@@ -39,6 +43,7 @@ export function LeagueShell({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const unread = useChatNotifications();
+  useMarketRealtime(data.userId);
   const profile = data.profiles.find((item) => item.id === data.userId);
   const name = profile?.username ?? profile?.display_name ?? 'Jugador';
 
@@ -100,7 +105,7 @@ export function LeagueShell({
       <main className="league-main">
         <header className="league-header">
           <span>LA LIGA <ChevronRight size={14} /> <b>{title}</b></span>
-          <span className="pill"><span>{name}</span><span className="live-dot" /> PES 6</span>
+          <NoticeBell/><span className="pill"><span>{name}</span><span className="live-dot" /> PES 6</span>
         </header>
         <div className="page-content">
           <span className="eyebrow">LIGA ARGENTUM</span>

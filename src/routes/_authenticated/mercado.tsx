@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MarketPanel } from '@/components/market-panel';
 import { leagueOptions, pageHead } from '@/lib/league';
+import { auctionsOptions } from '@/lib/auctions';
 import { marketOptions } from '@/lib/community';
 import { LoadError, Missing } from '@/components/league-shell';
 
@@ -29,6 +30,7 @@ export const Route = createFileRoute('/_authenticated/mercado')({
     Promise.all([
       context.queryClient.ensureQueryData(leagueOptions()),
       context.queryClient.ensureQueryData(marketOptions()),
+      context.queryClient.ensureQueryData(auctionsOptions()),
     ]),
   component: MarketPanel,
   errorComponent: LoadError,
