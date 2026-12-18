@@ -64,6 +64,13 @@
       "when": 1797552248501,
       "tag": "0008_auction_reversal_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797573268279,
+      "tag": "0009_withdraw_own_auction_bids",
+      "breakpoints": true
     }
   ]
 }

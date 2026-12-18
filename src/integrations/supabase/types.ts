@@ -338,6 +338,7 @@ export type Database = {
           created_at: string
           id: string
           team_id: string
+          withdrawn_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -346,6 +347,7 @@ export type Database = {
           created_at?: string
           id?: string
           team_id: string
+          withdrawn_at?: string | null
         }
         Update: {
           amount?: number
@@ -353,6 +355,7 @@ export type Database = {
           created_at?: string
           id?: string
           team_id?: string
+          withdrawn_at?: string | null
         }
         Relationships: [
           {
@@ -912,6 +915,7 @@ export type Database = {
       }
       market_reserved: { Args: { _team: string }; Returns: number }
       market_resolve_due: { Args: Record<PropertyKey, never>; Returns: number }
+      market_withdraw_bid: { Args: { _auction: string }; Returns: string }
       tournament_configure: {
         Args: { _config: Json; _id: string; _team_ids: string[] }
         Returns: undefined
